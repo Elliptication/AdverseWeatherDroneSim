@@ -19,6 +19,6 @@ public class FollowWithoutRotation : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        GetComponent<Transform>().SetPositionAndRotation(new Vector3(followTransform.position.x, followTransform.position.y + followHeight, followTransform.position.z), new Quaternion(0, 0, 0, 0));
+        GetComponent<Transform>().SetPositionAndRotation(new Vector3(followTransform.position.x, followTransform.position.y + followHeight, followTransform.position.z), Quaternion.identity);
     }
 }

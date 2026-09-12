@@ -49,9 +49,9 @@ public class DroneMovement : MonoBehaviour
     private InputAction yaw;
     private InputAction pitch;
 
-    private Vector3 currentVelocity;
-    private Vector3 horizontalVelocity;
-    private Vector3 angularVel;
+    private UnityEngine.Vector3 currentVelocity;
+    private UnityEngine.Vector3 horizontalVelocity;
+    private UnityEngine.Vector3 angularVel;
     private float currentHorizontalSpeed;
     private float lastHorizontalSpeed;
     private float fixedDt;
@@ -95,7 +95,7 @@ public class DroneMovement : MonoBehaviour
 
     void Start()
     {
-        rb.linearDamping = Mathf.Max(rb.linearDamping, 2f);
+        rb.linearDamping = Mathf.Max(rb.linearDamping, 0.2f);
         rb.angularDamping = Mathf.Max(rb.angularDamping, 2f);
         rb.maxAngularVelocity = Mathf.Max(rb.maxAngularVelocity, 40f);
 
@@ -108,6 +108,7 @@ public class DroneMovement : MonoBehaviour
 
     void FixedUpdate()
     {
+        
         fixedDt = Time.fixedDeltaTime;
 
         currentVelocity = rb.linearVelocity;
@@ -123,7 +124,7 @@ public class DroneMovement : MonoBehaviour
 
         if (!IsGrounded() && hasWind)
         {
-            rb.AddForce(windSystem.GetWindForceAtPosition(transform.position), ForceMode.Acceleration);
+            rb.AddForce(windSystem.GetWindForceAtPosition(transform.position) / 10, ForceMode.Acceleration);
         }
 
         lastHorizontalSpeed = currentHorizontalSpeed;
@@ -134,44 +135,59 @@ public class DroneMovement : MonoBehaviour
 
     private void HandleHorizontalMovement()
     {
-        if (move == null) return;
 
-        Vector2 input = move.ReadValue<Vector2>();
-        float inputSqrMag = input.sqrMagnitude;
+        Vector2 input = move != null ? move.ReadValue<Vector2>() : Vector2.zero;
+        float inputMag = input.sqrMagnitude;
 
-        if (inputSqrMag < INPUT_DEADZONE && currentHorizontalSpeed > VELOCITY_THRESHOLD)
+        Vector3 horizontalDirection = transform.right * input.x + transform.forward * input.y;
+
+        horizontalDirection.y = 0f;
+
+        if(horizontalDirection.sqrMagnitude > 0.001f)
+        {
+            Vector3 desiredVelocity = horizontalDirection.normalized * maxHorizontalSpeed * Mathf.Clamp01(input.magnitude);
+            Vector3 velocityError = desiredVelocity - horizontalVelocity;
+
+            velocityError.y = 0f;
+
+            Vector3 accel = Vector3.ClampMagnitude(velocityError / Time.fixedDeltaTime, horizontalAcceleration);
+            rb.AddForce(accel, ForceMode.Acceleration);
+        }
+
+
+        if (inputMag < INPUT_DEADZONE * INPUT_DEADZONE && currentHorizontalSpeed > VELOCITY_THRESHOLD)
         {
             Vector3 horizVelDir = horizontalVelocity.normalized;
             rb.AddForce(-horizVelDir * brakeForce, ForceMode.Acceleration);
         }
 
-        bool grounded = IsGrounded();
+        // bool grounded = IsGrounded();
 
-        Vector3 localInput = new Vector3(input.x, 0f, input.y);
-        float targetPitchDeg = Mathf.Clamp(localInput.z, -1f, 1f) * maxTiltAngleDegrees;
-        float targetRollDeg = -Mathf.Clamp(localInput.x, -1f, 1f) * maxTiltAngleDegrees;
-        Quaternion virtualTilt = Quaternion.Euler(targetPitchDeg, 0f, targetRollDeg);
+        // Vector3 localInput = new Vector3(input.x, 0f, input.y);
+        // float targetPitchDeg = Mathf.Clamp(localInput.z, -1f, 1f) * maxTiltAngleDegrees;
+        // float targetRollDeg = -Mathf.Clamp(localInput.x, -1f, 1f) * maxTiltAngleDegrees;
+        // Quaternion virtualTilt = Quaternion.Euler(targetPitchDeg, 0f, targetRollDeg);
 
-        Vector3 thrustDir = grounded ? Vector3.up : (transform.rotation * virtualTilt) * Vector3.up;
-        thrustDir.Normalize();
+        // Vector3 thrustDir = grounded ? Vector3.up : transform.rotation * virtualTilt * Vector3.up;
+        // thrustDir.Normalize();
 
-        float cosUp = Mathf.Clamp01(Vector3.Dot(thrustDir, Vector3.up));
-        float thrustAccel = (desiredUpAcceleration > 0f ? desiredUpAcceleration : 0f) / Mathf.Max(0.1f, cosUp);
-        thrustAccel = Mathf.Clamp(thrustAccel, 0f, maxTotalThrustAcceleration);
+        // float cosUp = Mathf.Clamp01(Vector3.Dot(thrustDir, Vector3.up));
+        // float thrustAccel = (desiredUpAcceleration > 0f ? desiredUpAcceleration : 0f) / Mathf.Max(0.1f, cosUp);
+        // thrustAccel = Mathf.Clamp(thrustAccel, 0f, maxTotalThrustAcceleration);
 
-        rb.AddForce(thrustDir * thrustAccel, ForceMode.Acceleration);
+        // rb.AddForce(thrustDir * thrustAccel, ForceMode.Acceleration);
     }
 
     private void HandleVerticalMovement()
     {
-        if (throttle == null) return;
 
-        float t = throttle.ReadValue<float>();
-        float tAbs = Mathf.Abs(t);
+        float throttleInput = throttle != null? throttle.ReadValue<float>() : 0f;
+
+        Debug.Log($"Throttle: {throttleInput}, Grounded: {IsGrounded()}");
 
         float verticalSpeed = Vector3.Dot(currentVelocity, Vector3.up);
 
-        if (tAbs < hoverDeadzone)
+        if (Math.Abs(throttleInput) < hoverDeadzone)
         {
             if (!enableHoverAssist)
             {
@@ -179,20 +195,17 @@ public class DroneMovement : MonoBehaviour
                 return;
             }
 
-            
-            float noise = (Mathf.PerlinNoise(Time.time * 0.7f, 0.123f) - 0.5f) * 2f;
-            float micro = 0f; 
-
-            desiredUpAcceleration = Physics.gravity.magnitude + (-verticalSpeed * verticalDamping) + micro;
-            return;
+            throttleInput = 0f;
         }
 
-        float speedRatio = Mathf.Clamp01(Mathf.Abs(verticalSpeed) / maxVerticalSpeed);
-        float forceMultiplier = 1f - speedRatio;
+        float targetVerticalSpeed = throttleInput * maxVerticalSpeed;
+        float verticalSpeedError = targetVerticalSpeed - verticalSpeed;
 
-        bool canAccel = (t > 0f && verticalSpeed < maxVerticalSpeed) || (t < 0f && verticalSpeed > -maxVerticalSpeed);
-        float accel = canAccel ? verticalAcceleration * t * forceMultiplier : 0f;
-        desiredUpAcceleration = Physics.gravity.magnitude + accel;
+        float requiredThrust = Physics.gravity.magnitude + verticalSpeedError * verticalDamping;
+
+        desiredUpAcceleration = Mathf.Clamp(requiredThrust, 0f, maxTotalThrustAcceleration);
+
+        rb.AddForce(Vector3.up * desiredUpAcceleration, ForceMode.Acceleration);
     }
 
     private void HandleRotation()

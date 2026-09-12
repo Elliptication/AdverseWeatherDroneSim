@@ -10,13 +10,13 @@ public class RingPathGenerator : MonoBehaviour
     [Header("Flight Path Definition")]
     public Vector3 startPoint = Vector3.zero;
     public Vector3 endPoint = Vector3.forward * 50f;
-    public AnimationCurve pathCurve = AnimationCurve.Linear(0, 0, 1, 0); // Y deviation over path length
-    public float pathWidth = 10f; // Lateral deviation from straight flight path
+    public AnimationCurve pathCurve = AnimationCurve.Linear(0, 0, 1, 0); 
+    public float pathWidth = 10f; 
     
     [Header("Vertical Variation")]
-    public float verticalVariation = 5f; // Additional random vertical variation
-    public AnimationCurve verticalIntensityCurve = AnimationCurve.EaseInOut(0, 0.3f, 1, 1f); // How much vertical variation over course
-    public bool usePerlinNoise = true; // Use Perlin noise for smooth vertical changes
+    public float verticalVariation = 5f; 
+    public AnimationCurve verticalIntensityCurve = AnimationCurve.EaseInOut(0, 0.3f, 1, 1f); 
+    public bool usePerlinNoise = true; 
     public float perlinNoiseScale = 0.1f; // Scale of Perlin noise sampling
     public Vector2 perlinOffset = Vector2.zero; // Offset for Perlin noise sampling
     
