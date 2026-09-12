@@ -1869,11 +1869,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 800, y: 600}
-  m_ScreenMatchMode: 0
+  m_ScreenMatchMode: 1
   m_MatchWidthOrHeight: 0
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
@@ -2872,27 +2872,27 @@ PrefabInstance:
     - target: {fileID: 2088885365826415115, guid: c7b1b011fddcf814fb9674e05a02160e,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: -3.6000006
+      value: -2.9001745e-12
       objectReference: {fileID: 0}
     - target: {fileID: 2088885365826415115, guid: c7b1b011fddcf814fb9674e05a02160e,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 10.100036
+      value: 79.365105
       objectReference: {fileID: 0}
     - target: {fileID: 2088885365826415115, guid: c7b1b011fddcf814fb9674e05a02160e,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 13.160001
+      value: -153.06126
       objectReference: {fileID: 0}
     - target: {fileID: 2088885365826415115, guid: c7b1b011fddcf814fb9674e05a02160e,
         type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9999724
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2088885365826415115, guid: c7b1b011fddcf814fb9674e05a02160e,
         type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.0074334284
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2088885365826415115, guid: c7b1b011fddcf814fb9674e05a02160e,
         type: 3}
@@ -3504,12 +3504,12 @@ PrefabInstance:
     - target: {fileID: 5148518307454813912, guid: 50a7f168a96654b42917f4948069e077,
         type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 579
+      value: 538
       objectReference: {fileID: 0}
     - target: {fileID: 5148518307454813912, guid: 50a7f168a96654b42917f4948069e077,
         type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -354
+      value: -276
       objectReference: {fileID: 0}
     - target: {fileID: 5148518307454813912, guid: 50a7f168a96654b42917f4948069e077,
         type: 3}
@@ -3535,6 +3535,16 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: SpeedText
+      objectReference: {fileID: 0}
+    - target: {fileID: 9070695248526608999, guid: 50a7f168a96654b42917f4948069e077,
+        type: 3}
+      propertyPath: m_fontSize
+      value: 23
+      objectReference: {fileID: 0}
+    - target: {fileID: 9070695248526608999, guid: 50a7f168a96654b42917f4948069e077,
+        type: 3}
+      propertyPath: m_fontSizeBase
+      value: 23
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
