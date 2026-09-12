@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: 37c1b14c0906df34eafda4db640c8a10
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - ringPrefab: {fileID: 1775079133390421561, guid: 93ce3611bfc92a54eb26aad022bfc455,
+      type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
